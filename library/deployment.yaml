@@ -59,10 +59,11 @@ spec:
     kind: Deployment
     name: calibre
   updatePolicy:
-    updateMode: "Auto"
+    updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: '*'
+        controlledValues: RequestsOnly
         maxAllowed:
           cpu: 1
           memory: 512Mi

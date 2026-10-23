@@ -9,7 +9,11 @@ spec:
     kind: Deployment
     name: load-balancer-metallb-controller
   updatePolicy:
-    updateMode: "Auto"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -22,4 +26,8 @@ spec:
     kind: DaemonSet
     name: load-balancer-metallb-speaker
   updatePolicy:
-    updateMode: "Auto"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly

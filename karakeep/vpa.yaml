@@ -9,7 +9,11 @@ spec:
     kind: Deployment
     name: karakeep
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -22,7 +26,11 @@ spec:
     kind: Deployment
     name: karakeep-chrome
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -35,5 +43,9 @@ spec:
     kind: StatefulSet
     name: karakeep-meilisearch
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---

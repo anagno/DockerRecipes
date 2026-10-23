@@ -9,10 +9,11 @@ spec:
     kind: Deployment
     name: monitoring-grafana
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: '*'
+        controlledValues: RequestsOnly
         maxAllowed:
           cpu: 1000m
           memory: 1300Mi
@@ -28,7 +29,11 @@ spec:
     kind: Deployment
     name: monitoring-victoria-metrics-operator
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -41,7 +46,11 @@ spec:
     kind: Deployment
     name: monitoring-kube-state-metrics
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -54,7 +63,11 @@ spec:
     kind: Deployment
     name: vlsingle-monitoring-victoria-metrics-k8s-stack
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -67,7 +80,11 @@ spec:
     kind: Deployment
     name: vmalert-monitoring-victoria-metrics-k8s-stack
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -80,7 +97,11 @@ spec:
     kind: Deployment
     name: vmauth-monitoring-victoria-metrics-k8s-stack-internal
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -93,10 +114,11 @@ spec:
     kind: Deployment
     name: vmsingle-monitoring-victoria-metrics-k8s-stack
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: '*'
+        controlledValues: RequestsOnly
         maxAllowed:
           cpu: 1700m
           memory: 2500Mi
@@ -112,7 +134,11 @@ spec:
     kind: StatefulSet
     name: vmalertmanager-monitoring-victoria-metrics-k8s-stack
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -125,4 +151,8 @@ spec:
     kind: DaemonSet
     name: monitoring-prometheus-node-exporter
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly

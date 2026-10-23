@@ -9,10 +9,11 @@ spec:
     kind: Deployment
     name: authentik-worker
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: "*"
+        controlledValues: RequestsOnly
         maxAllowed:
           memory: "2Gi"
 ---
@@ -27,9 +28,10 @@ spec:
     kind: Deployment
     name: authentik-server
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: "*"
+        controlledValues: RequestsOnly
         maxAllowed:
           memory: "2Gi"

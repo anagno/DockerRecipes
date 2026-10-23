@@ -10,7 +10,11 @@ spec:
     kind: Deployment
     name: cert-manager
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -23,7 +27,11 @@ spec:
     kind: Deployment
     name: cert-manager-cainjector
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -36,4 +44,8 @@ spec:
     kind: Deployment
     name: cert-manager-webhook
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly

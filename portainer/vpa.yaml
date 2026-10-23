@@ -9,10 +9,11 @@ spec:
     kind: Deployment
     name: portainer
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: '*'
+        controlledValues: RequestsOnly
         maxAllowed:
           cpu: 1
           memory: 512Mi

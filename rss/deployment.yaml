@@ -89,10 +89,11 @@ spec:
     kind: Deployment
     name: freshrss
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: '*'
+        controlledValues: RequestsOnly
         maxAllowed:
           cpu: 1
           memory: 1024Mi

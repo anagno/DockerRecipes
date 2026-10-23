@@ -9,7 +9,11 @@ spec:
     kind: Deployment
     name: external-dns
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -22,10 +26,11 @@ spec:
     kind: Deployment
     name: ddns-updater-anagno-me
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: '*'
+        controlledValues: RequestsOnly
         maxAllowed:
           cpu: 100m
           memory: 100Mi
@@ -41,10 +46,11 @@ spec:
     kind: Deployment
     name: ddns-updater-anagno-dev
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: '*'
+        controlledValues: RequestsOnly
         maxAllowed:
           cpu: 100m
           memory: 100Mi

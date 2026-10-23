@@ -146,10 +146,11 @@ spec:
     kind: Deployment
     name: transmission
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: '*'
+        controlledValues: RequestsOnly
         maxAllowed:
           cpu: 500m
           memory: 250Mi
@@ -165,10 +166,11 @@ spec:
     kind: Deployment
     name: samba-server
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: '*'
+        controlledValues: RequestsOnly
         maxAllowed:
           cpu: 500m
           memory: 250Mi
