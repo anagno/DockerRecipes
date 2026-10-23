@@ -23,7 +23,7 @@ kubectl create secret generic authentik-secret --namespace monitoring \
 
 helm install --namespace monitoring prometheus-crds oci://ghcr.io/prometheus-community/charts/prometheus-operator-crds --version 29.0.0
 helm install --namespace monitoring monitoring vm/victoria-metrics-k8s-stack  -f values.yaml \
-    --version v0.93.0 --set grafana.adminPassword=$(head -c 512 /dev/urandom | LC_CTYPE=C tr -cd 'a-zA-Z0-9' | head -c 64)
+    --version v0.96.0 --set grafana.adminPassword=$(head -c 512 /dev/urandom | LC_CTYPE=C tr -cd 'a-zA-Z0-9' | head -c 64)
 
 kubectl apply -f monitoring-ingress-public.yaml
 ```
@@ -89,7 +89,6 @@ kubectl delete -f x200.yaml
 ## Usefull commands:
 
 ```
-kubectl -n monitoring port-forward service/vmsingle-monitoring-victoria-metrics-k8s-stack 9090:8428
 kubectl -n monitoring port-forward service/vmagent-monitoring-victoria-metrics-k8s-stack 9090:8429
 kubectl -n monitoring port-forward service/vmalert-monitoring-victoria-metrics-k8s-stack 9090:8080
 kubectl -n monitoring logs -f -l "app.kubernetes.io/name=vmagent"
@@ -98,7 +97,6 @@ kubectl -n monitoring logs -f -l "app.kubernetes.io/name=vmagent"
 TODO add as dashboard 
 https://grafana.com/grafana/dashboards/15760-kubernetes-views-pods/
 https://grafana.com/grafana/dashboards/21410-kubernetes-overview/
-
 
 ## Resources
 

@@ -2,10 +2,21 @@
 
 victoria-metrics-operator:
   enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      memory: 385Mi
+  service:
+    ipFamilyPolicy: RequireDualStack
+    ipFamilies:
+      - IPv4
+      - IPv6
   crds:
     enabled: true
-    upgrade:
-      enabled: false
+    cleanup:
+      enabled: true
   operator:
     enable_converter_ownership: true
     disable_prometheus_converter: false
@@ -33,22 +44,25 @@ defaultDashboards:
       enabled: 'true'
     vm-auth:
       url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/master/dashboards/vmauth.json
-      enabled: 'true'
+      enabled: 'false'
     vl-internal:
       url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaLogs/master/dashboards/victorialogs-internal.json
-      enabled: 'true'
+      enabled: 'false'
     vl-kubernetes-explorer:
       url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaLogs/master/dashboards/victorialogs-kubernetes-explorer.json
-      enabled: 'true'
+      enabled: 'false'
 
 
 defaultRules:
   enabled: true 
+  rules:
+    Watchdog:
+      enabled: false
   runbookUrl: https://runbooks.prometheus-operator.dev/runbooks
 
 
 vlsingle:
-  enabled: true
+  enabled: false
   spec:
     retentionPeriod: "15d"
     replicaCount: 1
@@ -73,7 +87,7 @@ vlcluster:
   enabled: false
 
 vlagent:
-  enabled: true
+  enabled: false
   spec:
     tolerations:
       - key: "node-role.kubernetes.io/control-plane"
@@ -110,38 +124,109 @@ vlagent:
 #  enabled: false
 
 vmsingle:
-  enabled: true
-  spec:
-    port: "8428"
-    retentionPeriod: "14d"
-    replicaCount: 1
-    resources:
-      requests:
-        cpu: 500m
-        memory: 1000Mi
-    serviceSpec:
-      useAsDefault: true
-      spec:
-        ipFamilyPolicy: "RequireDualStack"
-        ipFamilies:
-          - IPv4
-          - IPv6
-    extraArgs:
-      enableTCP6: "true"
-      dedup.minScrapeInterval: 30s
-    storage:
-      accessModes:
-        - ReadWriteOnce
-      resources:
-        requests:
-          storage: 40Gi
+  enabled: false
 
 vmdistributed:
   enabled: false
 
-# Cluster uses too many resources unfortunately. It is not needed for the current use case.
 vmcluster:
-  enabled: false
+  enabled: true
+  spec:
+    retentionPeriod: "14d"
+    # Shard data without database-level replication; Longhorn protects each PVC.
+    replicationFactor: 1
+    vmstorage:
+      replicaCount: 2
+      serviceSpec:
+        useAsDefault: true
+        spec:
+          ipFamilyPolicy: RequireDualStack
+          ipFamilies:
+            - IPv4
+            - IPv6
+      storageDataPath: /vm-data
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: vmstorage
+              topologyKey: kubernetes.io/hostname
+      resources:
+        requests:
+          cpu: "500m"
+          memory: "512Mi"
+        limits:
+          cpu: "1"
+          memory: "1Gi"
+      extraArgs:
+        enableTCP6: "true"
+      storage:
+        volumeClaimTemplate:
+          spec:
+            accessModes:
+              - ReadWriteOnce
+            resources:
+              requests:
+                storage: 40Gi
+    vminsert:
+      replicaCount: 1
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app.kubernetes.io/name
+                      operator: In
+                      values: [vmstorage, vmselect, vmagent, grafana]
+                topologyKey: kubernetes.io/hostname
+      serviceSpec:
+        useAsDefault: true
+        spec:
+          ipFamilyPolicy: RequireDualStack
+          ipFamilies:
+            - IPv4
+            - IPv6
+      resources:
+        requests:
+          cpu: "100m"
+          memory: "128Mi"
+        limits:
+          cpu: "1"
+          memory: "385Mi"
+      extraArgs:
+        enableTCP6: "true"
+    vmselect:
+      replicaCount: 1
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app.kubernetes.io/name
+                      operator: In
+                      values: [vmstorage, vminsert, vmagent, grafana]
+                topologyKey: kubernetes.io/hostname
+      serviceSpec:
+        useAsDefault: true
+        spec:
+          ipFamilyPolicy: RequireDualStack
+          ipFamilies:
+            - IPv4
+            - IPv6
+      resources:
+        requests:
+          cpu: "250m"
+          memory: "256Mi"
+        limits:
+          cpu: "1"
+          memory: "512Mi"
+      extraArgs:
+        enableTCP6: "true"
 
 alertmanager:
   enabled: true
@@ -154,13 +239,15 @@ alertmanager:
         ipFamilies:
           - IPv4
           - IPv6
-    port: "9093"
     selectAllByDefault: true
     disableNamespaceMatcher: true 
     resources:
       requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
         cpu: 250m
-        memory: 256Mi
+        memory: 128Mi
   # TODO https://itnext.io/kubernetes-monitoring-a-complete-solution-part-6-visualizing-with-grafana-956499ff4d87
   # set upd mail receiver and alerting rules
   useManagedConfig: false
@@ -183,8 +270,11 @@ vmalert:
     evaluationInterval: 60s
     resources:
       requests:
-        cpu: 250m
-        memory: 256Mi
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: "500m"
+        memory: "256Mi"
     extraArgs:
       enableTCP6: "true"
 
@@ -194,6 +284,18 @@ vmauth:
 vmagent:
   enabled: true
   spec:
+    affinity:
+      # distribute the load across nodes  
+      podAntiAffinity:
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                  - key: app.kubernetes.io/name
+                    operator: In
+                    values: [vmstorage, vminsert, vmselect, grafana]
+              topologyKey: kubernetes.io/hostname
     dnsConfig:
       options:
       - name: ndots
@@ -205,26 +307,30 @@ vmagent:
         ipFamilies:
           - IPv4
           - IPv6
-    replicaCount: 1
+    #replicaCount: 1
     # https://docs.victoriametrics.com/operator/resources/vmagent/#sharding
-    shardCount: 2
-    affinity:
-      podAntiAffinity:
-        preferredDuringSchedulingIgnoredDuringExecution:
-          - weight: 50
-            podAffinityTerm:
-              labelSelector:
-                matchLabels:
-                  shard-num: '%SHARD_NUM%'
-              topologyKey: kubernetes.io/hostname
-    scrapeInterval: 15s
+    #shardCount: 2
+    #affinity:
+    #  podAntiAffinity:
+    #    preferredDuringSchedulingIgnoredDuringExecution:
+    #      - weight: 50
+    #        podAffinityTerm:
+    #          labelSelector:
+    #            matchLabels:
+    #              shard-num: '%SHARD_NUM%'
+    #          topologyKey: kubernetes.io/hostname
+    # If you we try to increase it, scrapes might accumulate and and not processed in time
+    # and as a result the dashboards remain empty
+    scrapeInterval: 60s
     resources:
       requests:
-        cpu: 250m
-        memory: 256Mi
+        cpu: "200m"
+        memory: "128Mi"
+      limits:
+        cpu: "1"
+        memory: "385Mi"
     extraArgs:
       enableTCP6: "true"
-      promscrape.streamParse: "true"
 
 defaultDatasources:
   grafanaOperator:
@@ -232,6 +338,23 @@ defaultDatasources:
 
 grafana:
   enabled: true
+  # distribute the load across nodes
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchExpressions:
+                - key: app.kubernetes.io/name
+                  operator: In
+                  values: [vmstorage, vminsert, vmselect, vmagent]
+            topologyKey: kubernetes.io/hostname
+  service:
+    ipFamilyPolicy: RequireDualStack
+    ipFamilies:
+      - IPv4
+      - IPv6
   dnsConfig:
     options:
     - name: ndots
@@ -286,6 +409,12 @@ grafana:
       use_refresh_token: true
 
   sidecar:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 96Mi
+      limits:
+        memory: 256Mi
     datasources:
       enabled: true
       label: grafana_datasource
@@ -314,17 +443,46 @@ grafana:
 
   resources: 
     requests:
-      cpu: 500m
-      memory: 1000Mi
+      cpu: 100m
+      memory: 768Mi
+    limits:
+      cpu: "1"
+      memory: 1536Mi
 
 defaultScrapeService:
   namespace: kube-system
 
 prometheus-node-exporter:
   enabled: true
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+  service:
+    ipDualStack:
+      enabled: true
+      ipFamilyPolicy: RequireDualStack
+      ipFamilies:
+        - IPv4
+        - IPv6
 
 kube-state-metrics:
   enabled: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 96Mi
+    limits:
+      memory: 256Mi
+  service:
+    ipDualStack:
+      enabled: true
+      ipFamilyPolicy: RequireDualStack
+      ipFamilies:
+        - IPv4
+        - IPv6
   # https://itnext.io/kubernetes-monitoring-a-complete-solution-part-3-metrics-using-the-victoria-metrics-k8s-stack-515d64b5f3ba
   replicas: 1
   # https://gist.github.com/rverchere/780bd988b8f385a00644a1ec9f425be3
@@ -463,6 +621,9 @@ kube-state-metrics:
 
 kubelet:
   enabled: true
+  vmScrape:
+    spec:
+      interval: 60s
 
 kubeApiServer:
   enabled: true
@@ -546,16 +707,7 @@ kubeProxy:
 internal:
   vmauth:
     spec:
-      serviceSpec:
-        useAsDefault: true
-        spec:
-          ipFamilyPolicy: "RequireDualStack"
-          ipFamilies:
-            - IPv4
-            - IPv6
       resources:
         requests:
           cpu: 250m
           memory: 256Mi
-      extraArgs:
-        enableTCP6: "true"

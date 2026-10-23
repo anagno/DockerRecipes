@@ -14,6 +14,6 @@ spec:
       app.kubernetes.io/name: traefik-metrics
   endpoints:
   - honorLabels: true
-    interval: 30s
+    interval: 60s
     path: /metrics
     targetPort: metrics
