@@ -21,8 +21,8 @@ metadata:
   name: bookmarks.anagno.dev
   namespace: bookmarks
   annotations:
-    external-dns.alpha.kubernetes.io/hostname: bookmarks.anagno.dev
-    external-dns.alpha.kubernetes.io/target: zh.anagno.dev
+    external-dns.kubernetes.io/hostname: bookmarks.anagno.dev
+    external-dns.kubernetes.io/target: zh.anagno.dev
     kubernetes.io/ingressClassName: traefik
 spec:
   entryPoints:
