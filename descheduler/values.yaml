@@ -1,15 +1,20 @@
 # https://github.com/kubernetes-sigs/descheduler/blob/master/charts/descheduler/values.yaml
 
-# CronJob or Deployment
-kind: CronJob
+kind: Deployment
+replicas: 1
+deschedulingInterval: 30m
 
 resources:
   requests:
     cpu: 500m
     memory: 256Mi
 
-schedule: "*/30 * * * *"
-suspend: false
+service:
+  enabled: true
+
+# Disable when the monitoring stack is not installed in the cluster
+serviceMonitor:
+  enabled: true
 
 deschedulerPolicy:
   profiles:
@@ -17,8 +22,15 @@ deschedulerPolicy:
       pluginConfig:
         - name: DefaultEvictor
           args:
-            ignorePvcPods: true
-            evictLocalStoragePods: true
+            podProtections:
+              defaultDisabled:
+              - "PodsWithLocalStorage"
+              extraEnabled:
+              - "PodsWithPVC"
+              config:
+                PodsWithPVC:
+                  protectedStorageClasses:
+                  - name: db-storage
         - name: RemoveDuplicates
         - name: RemovePodsHavingTooManyRestarts
           args:
