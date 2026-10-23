@@ -7,7 +7,8 @@ spec:
   cluster:
     name: authentik-database-cluster
   # https://pkg.go.dev/github.com/robfig/cron#hdr-CRON_Expression_Format
-  schedule: '0 10 4 * * 0'  
+  # Sundays at 06:10 UTC.
+  schedule: '0 10 6 * * 0'
   backupOwnerReference: self
   method: volumeSnapshot
   immediate: true

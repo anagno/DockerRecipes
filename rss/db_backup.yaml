@@ -7,7 +7,8 @@ spec:
   cluster:
     name: freshrss-database-cluster
   # https://pkg.go.dev/github.com/robfig/cron#hdr-CRON_Expression_Format
-  schedule: '0 10 2 * * 0'  
+  # Sundays at 03:10 UTC.
+  schedule: '0 10 3 * * 0'
   backupOwnerReference: self
   method: volumeSnapshot
   immediate: true
