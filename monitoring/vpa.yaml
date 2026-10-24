@@ -89,23 +89,6 @@ spec:
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
 metadata:
-  name: vmauth-monitoring-victoria-metrics-k8s-stack-internal-vpa
-  namespace: monitoring
-spec:
-  targetRef:
-    apiVersion: "apps/v1"
-    kind: Deployment
-    name: vmauth-monitoring-victoria-metrics-k8s-stack-internal
-  updatePolicy:
-    updateMode: "Initial"
-  resourcePolicy:
-    containerPolicies:
-      - containerName: '*'
-        controlledValues: RequestsOnly
----
-apiVersion: "autoscaling.k8s.io/v1"
-kind: VerticalPodAutoscaler
-metadata:
   name: vmsingle-monitoring-victoria-metrics-k8s-stack-vpa
   namespace: monitoring
 spec:

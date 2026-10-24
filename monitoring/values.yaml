@@ -58,6 +58,27 @@ defaultRules:
   rules:
     Watchdog:
       enabled: false
+    RecordingRulesNoData:
+      spec:
+        # With no pods scheduled in the 5m rate window, these quantiles are undefined
+        # and VictoriaMetrics returns no samples. This caused RecordingRulesNoData:
+        # 'Recording rule "cluster_quantile:scheduler_...:histogram_quantile"
+        # produces 0 samples over the last 30min' on an otherwise healthy idle cluster.
+        # Exclude only the three scheduler quantile recordings from this check;
+        # keep their recording rules, KubeSchedulerDown, and TargetDown enabled.
+        expr: >-
+          sum(vmalert_recording_rules_last_evaluation_samples{recording!~"cluster_quantile:scheduler_(pod_scheduling_sli|scheduling_algorithm|scheduling_attempt)_duration_seconds:histogram_quantile"}) without(id) < 1
+    cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase1h:
+      spec:
+        # K3s exposes the same histogram through five component scrape jobs.
+        # Without a job filter, this rule counted duplicate observations and fetched
+        # 93,830 series instead of 18,766. Its 6-9s runtime caused vmselect warnings:
+        # 'slow query according to -search.logSlowQueryDuration=5s' (main.go:262),
+        # triggering the alert that vmselect generated warn logs for 15 minutes.
+        # Select only the API-server scrape; measured runtime fell to about 1s
+        # without changing the recording name or output labels.
+        expr: >-
+          sum(increase(apiserver_request_sli_duration_seconds_bucket{job="apiserver"}[1h])) by(cluster,verb,scope,le)
   runbookUrl: https://runbooks.prometheus-operator.dev/runbooks
 
 
@@ -513,12 +534,12 @@ kube-state-metrics:
             metrics:
               # Labels
               - name: "verticalpodautoscaler_labels"
-                help: "VPA container recommendations. Kubernetes labels converted to Prometheus labels"
+                help: "Kubernetes labels converted to Prometheus labels."
                 each:
                   type: Info
                   info:
                     labelsFromPath:
-                      annotation_*: [metadata, annotations]
+                      label_*: [metadata, labels]
                       name: [metadata, name]
               # Memory Information
               - name: "verticalpodautoscaler_status_recommendation_containerrecommendations_target"
