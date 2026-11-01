@@ -46,6 +46,24 @@
     - 10.43.0.0/16
     - fd10:43::/112
 
+# https://docs.k3s.io/installation/requirements?os=debian#networking
+- name: UFW - Allow Flannel WireGuard between nodes
+  community.general.ufw:
+    rule: allow
+    port: '{{ item.1 }}'
+    proto: udp
+    from_ip: '{{ item.0 }}'
+  loop: "{{ ['192.168.142.0/24', 'fd93:142::/60', '2a02:169:3af:6::/64', '2a02:169:3af:7::/64'] | product(['51820', '51821']) | list }}"
+
+- name: UFW - Allow Spegel registry mirror between nodes
+  community.general.ufw:
+    rule: allow
+    port: '{{ item.1 }}'
+    proto: tcp
+    from_ip: '{{ item.0 }}'
+  loop: "{{ ['192.168.142.0/24', 'fd93:142::/60', '2a02:169:3af:6::/64', '2a02:169:3af:7::/64'] | product(['5001', '6443']) | list }}"
+
+
 - name: UFW - Enable and deny by default
   community.general.ufw:
     state: enabled
