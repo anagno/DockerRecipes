@@ -19,7 +19,14 @@ spec:
       containers:
       - name: transmission-server
         image: lscr.io/linuxserver/transmission:latest
-        imagePullPolicy: IfNotPresent   
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 25m
+            memory: 100Mi
+          limits:
+            cpu: 850m
+            memory: 200Mi
         env:
           - name: PUID
             value: "1000"
@@ -65,6 +72,13 @@ spec:
       - name: samba-server
         image: dperson/samba:latest
         imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 25m
+            memory: 50Mi
+          limits:
+            cpu: 500m
+            memory: 70Mi
         env:
           - name: USERID
             value: "1000"

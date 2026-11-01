@@ -17,6 +17,13 @@ controllers:
     type: deployment
     containers:
       karakeep:
+        resources:
+          requests:
+            cpu: 100m
+            memory: 350Mi
+          limits:
+            cpu: 1
+            memory: 800Mi
         env:
           # WORKERS_PORT is used for metrics and not for the main application
           # https://grafana.com/grafana/dashboards/24365-karakeep/
@@ -72,8 +79,11 @@ controllers:
       chrome:
         resources:
           requests:
-            memory: 200Mi
-            cpu: 500m
+            cpu: 100m
+            memory: 150Mi
+          limits:
+            cpu: 1
+            memory: 500Mi
         probes:
           liveness:
             enabled: true
@@ -109,6 +119,13 @@ ingress: []
 meilisearch:
   auth:
     existingMasterKeySecret: "{{ .Release.Name }}-meilesearch"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 50Mi
+    limits:
+      cpu: 250m
+      memory: 150Mi
 
 persistence:
   data:

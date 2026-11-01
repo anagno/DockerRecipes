@@ -42,7 +42,7 @@ helm repo add external-dns https://kubernetes-sigs.github.io/external-dns/
 helm repo update
 helm install external-dns external-dns/external-dns -f values.yaml --namespace general --version 1.22.0
 
-kubect apply -f vpa.yml
+kubectl apply -f vpa.yaml
 
 kubectl apply -f whoami.yaml
 # test that everything works

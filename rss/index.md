@@ -8,6 +8,7 @@ kubectl create secret generic freshrss-postgresql --namespace news \
     --from-literal=password=$(head -c 512 /dev/urandom | LC_CTYPE=C tr -cd 'a-zA-Z0-9' | head -c 64)
 
 helm install freshrss-database cnpg/cluster -f db_values.yaml --version v0.9.0 --namespace news
+kubectl apply -f vpa.yaml
 
 # Modify to add backups
 
@@ -25,6 +26,10 @@ kubectl apply -f deployment.yaml
 kubectl apply -f service.yaml
 kubectl apply -f ingressroute.yaml
 ```
+
+The database VPA in [vpa.yaml](vpa.yaml) uses recommendation-only mode (`Off`).
+Review its `postgres` recommendations and update `cluster.resources` in
+[db_values.yaml](db_values.yaml) manually so CloudNativePG manages instance updates.
 
 # Usefull commands
 ```bash

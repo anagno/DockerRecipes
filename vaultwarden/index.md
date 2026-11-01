@@ -8,6 +8,7 @@ kubectl create secret generic vaultwarden-postgresql --namespace vault \
     --from-literal=password=$(head -c 512 /dev/urandom | LC_CTYPE=C tr -cd 'a-zA-Z0-9' | head -c 64)
 
 helm install vaultwarden-database cnpg/cluster -f db_values.yaml --version v0.9.0 --namespace vault
+kubectl apply -f vpa.yaml
 
 # Modify to add backups. See the instructions in databases folder
 kubectl apply -f db_backup.yaml

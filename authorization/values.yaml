@@ -64,6 +64,13 @@ global:
 server:
 
   replicas: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 991Mi
+    limits:
+      cpu: 600m
+      memory: 1500Mi
 
   ingress:
     enabled: false
@@ -99,6 +106,13 @@ server:
 worker:
 
   replicas: 1
+  resources:
+    requests:
+      cpu: 350m
+      memory: 500Mi
+    limits:
+      cpu: 800m
+      memory: 750Mi
 
   dnsConfig:
     options:

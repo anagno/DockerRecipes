@@ -9,7 +9,7 @@ spec:
     kind: DaemonSet
     name: longhorn-manager
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Off"
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -22,7 +22,7 @@ spec:
     kind: DaemonSet
     name: longhorn-csi-plugin
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Off"
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -35,7 +35,7 @@ spec:
     kind: Deployment
     name: csi-attacher
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Off"
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -48,7 +48,7 @@ spec:
     kind: Deployment
     name: csi-provisioner
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Off"
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -61,7 +61,7 @@ spec:
     kind: Deployment
     name: csi-resizer
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Off"
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -74,7 +74,7 @@ spec:
     kind: Deployment
     name: csi-snapshotter
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Off"
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -87,7 +87,7 @@ spec:
     kind: Deployment
     name: longhorn-driver-deployer
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Off"
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -100,7 +100,7 @@ spec:
     kind: Deployment
     name: longhorn-ui
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Off"
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
@@ -111,7 +111,7 @@ spec:
   targetRef:
     apiVersion: "apps/v1"
     kind: DaemonSet
-    # This has to be update manually each time we update the enging
-    name: engine-image-ei-a4d05f02
+    # Update this target when the engine-image DaemonSet changes after an upgrade.
+    name: engine-image-ei-493e04e7
   updatePolicy:
-    updateMode: "InPlaceOrRecreate"
+    updateMode: "Off"
