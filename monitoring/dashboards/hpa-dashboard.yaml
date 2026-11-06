@@ -440,6 +440,189 @@ data:
           ],
           "title": "Replicas",
           "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "description": "CPU usage, requests, and limits in cores per pod and container of the workload targeted by the selected HPA. Missing requests or limits are not shown. Requires kube-state-metrics, kubelet cAdvisor metrics, and the namespace_workload_pod:kube_pod_owner:relabel recording rule.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "custom": {
+                "axisLabel": "CPU cores",
+                "spanNulls": false
+              }
+            }
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 24
+          },
+          "id": 9,
+          "options": {
+            "legend": {
+              "calcs": ["lastNotNull", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "v11.1.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "$datasource"
+              },
+              "expr": "sum by (cluster, namespace, pod, container) (\n  rate(container_cpu_usage_seconds_total{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=~\"$namespace\", container!=\"\", container!=\"POD\", image!=\"\"}[$__rate_interval])\n)\nand on (cluster, namespace, pod)\n(\n  namespace_workload_pod:kube_pod_owner:relabel{namespace=~\"$namespace\"}\n  and on (cluster, namespace, workload, workload_type)\n  label_replace(\n    (\n      label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"Deployment\"}, \"workload_type\", \"deployment\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"StatefulSet\"}, \"workload_type\", \"statefulset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"DaemonSet\"}, \"workload_type\", \"daemonset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind!~\"Deployment|StatefulSet|DaemonSet\"}, \"workload_type\", \"$1\", \"scaletargetref_kind\", \"(.+)\")\n    ), \"workload\", \"$1\", \"scaletargetref_name\", \"(.+)\"\n  )\n)",
+              "legendFormat": "Usage / {{ namespace }} / {{ pod }} / {{ container }}",
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "$datasource"
+              },
+              "expr": "max by (cluster, namespace, pod, container) (\n  kube_pod_container_resource_requests{job=~\"$job\", namespace=~\"$namespace\", resource=\"cpu\", container!=\"\"}\n)\nand on (cluster, namespace, pod)\n(\n  namespace_workload_pod:kube_pod_owner:relabel{namespace=~\"$namespace\"}\n  and on (cluster, namespace, workload, workload_type)\n  label_replace(\n    (\n      label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"Deployment\"}, \"workload_type\", \"deployment\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"StatefulSet\"}, \"workload_type\", \"statefulset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"DaemonSet\"}, \"workload_type\", \"daemonset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind!~\"Deployment|StatefulSet|DaemonSet\"}, \"workload_type\", \"$1\", \"scaletargetref_kind\", \"(.+)\")\n    ), \"workload\", \"$1\", \"scaletargetref_name\", \"(.+)\"\n  )\n)",
+              "legendFormat": "Request / {{ namespace }} / {{ pod }} / {{ container }}",
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "$datasource"
+              },
+              "expr": "max by (cluster, namespace, pod, container) (\n  kube_pod_container_resource_limits{job=~\"$job\", namespace=~\"$namespace\", resource=\"cpu\", container!=\"\"}\n)\nand on (cluster, namespace, pod)\n(\n  namespace_workload_pod:kube_pod_owner:relabel{namespace=~\"$namespace\"}\n  and on (cluster, namespace, workload, workload_type)\n  label_replace(\n    (\n      label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"Deployment\"}, \"workload_type\", \"deployment\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"StatefulSet\"}, \"workload_type\", \"statefulset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"DaemonSet\"}, \"workload_type\", \"daemonset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind!~\"Deployment|StatefulSet|DaemonSet\"}, \"workload_type\", \"$1\", \"scaletargetref_kind\", \"(.+)\")\n    ), \"workload\", \"$1\", \"scaletargetref_name\", \"(.+)\"\n  )\n)",
+              "legendFormat": "Limit / {{ namespace }} / {{ pod }} / {{ container }}",
+              "refId": "C"
+            }
+          ],
+          "title": "CPU Usage, Requests & Limits",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "description": "Memory working set, requests, and limits per pod and container of the workload targeted by the selected HPA. Missing requests or limits are not shown. Requires kube-state-metrics, kubelet cAdvisor metrics, and the namespace_workload_pod:kube_pod_owner:relabel recording rule.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "custom": {
+                "spanNulls": false
+              }
+            }
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 24
+          },
+          "id": 10,
+          "options": {
+            "legend": {
+              "calcs": ["lastNotNull", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "v11.1.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "$datasource"
+              },
+              "expr": "sum by (cluster, namespace, pod, container) (\n  container_memory_working_set_bytes{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=~\"$namespace\", container!=\"\", container!=\"POD\", image!=\"\"}\n)\nand on (cluster, namespace, pod)\n(\n  namespace_workload_pod:kube_pod_owner:relabel{namespace=~\"$namespace\"}\n  and on (cluster, namespace, workload, workload_type)\n  label_replace(\n    (\n      label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"Deployment\"}, \"workload_type\", \"deployment\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"StatefulSet\"}, \"workload_type\", \"statefulset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"DaemonSet\"}, \"workload_type\", \"daemonset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind!~\"Deployment|StatefulSet|DaemonSet\"}, \"workload_type\", \"$1\", \"scaletargetref_kind\", \"(.+)\")\n    ), \"workload\", \"$1\", \"scaletargetref_name\", \"(.+)\"\n  )\n)",
+              "legendFormat": "Usage / {{ namespace }} / {{ pod }} / {{ container }}",
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "$datasource"
+              },
+              "expr": "max by (cluster, namespace, pod, container) (\n  kube_pod_container_resource_requests{job=~\"$job\", namespace=~\"$namespace\", resource=\"memory\", container!=\"\"}\n)\nand on (cluster, namespace, pod)\n(\n  namespace_workload_pod:kube_pod_owner:relabel{namespace=~\"$namespace\"}\n  and on (cluster, namespace, workload, workload_type)\n  label_replace(\n    (\n      label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"Deployment\"}, \"workload_type\", \"deployment\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"StatefulSet\"}, \"workload_type\", \"statefulset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"DaemonSet\"}, \"workload_type\", \"daemonset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind!~\"Deployment|StatefulSet|DaemonSet\"}, \"workload_type\", \"$1\", \"scaletargetref_kind\", \"(.+)\")\n    ), \"workload\", \"$1\", \"scaletargetref_name\", \"(.+)\"\n  )\n)",
+              "legendFormat": "Request / {{ namespace }} / {{ pod }} / {{ container }}",
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "$datasource"
+              },
+              "expr": "max by (cluster, namespace, pod, container) (\n  kube_pod_container_resource_limits{job=~\"$job\", namespace=~\"$namespace\", resource=\"memory\", container!=\"\"}\n)\nand on (cluster, namespace, pod)\n(\n  namespace_workload_pod:kube_pod_owner:relabel{namespace=~\"$namespace\"}\n  and on (cluster, namespace, workload, workload_type)\n  label_replace(\n    (\n      label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"Deployment\"}, \"workload_type\", \"deployment\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"StatefulSet\"}, \"workload_type\", \"statefulset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"DaemonSet\"}, \"workload_type\", \"daemonset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind!~\"Deployment|StatefulSet|DaemonSet\"}, \"workload_type\", \"$1\", \"scaletargetref_kind\", \"(.+)\")\n    ), \"workload\", \"$1\", \"scaletargetref_name\", \"(.+)\"\n  )\n)",
+              "legendFormat": "Limit / {{ namespace }} / {{ pod }} / {{ container }}",
+              "refId": "C"
+            }
+          ],
+          "title": "Memory Working Set, Requests & Limits",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "$datasource"
+          },
+          "description": "Percentage of CPU enforcement periods in which each container was throttled, not the percentage of CPU time lost. Containers without CPU quota metrics or with no periods in the rate window show no data.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "max": 100,
+              "custom": {
+                "spanNulls": false
+              }
+            }
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 32
+          },
+          "id": 11,
+          "options": {
+            "legend": {
+              "calcs": ["lastNotNull", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "v11.1.0",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "$datasource"
+              },
+              "expr": "100 * (\n  sum by (cluster, namespace, pod, container) (\n    rate(container_cpu_cfs_throttled_periods_total{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=~\"$namespace\", container!=\"\", container!=\"POD\", image!=\"\"}[$__rate_interval])\n  )\n  /\n  (sum by (cluster, namespace, pod, container) (\n    rate(container_cpu_cfs_periods_total{job=\"kubelet\", metrics_path=\"/metrics/cadvisor\", namespace=~\"$namespace\", container!=\"\", container!=\"POD\", image!=\"\"}[$__rate_interval])\n  ) > 0)\n)\nand on (cluster, namespace, pod)\n(\n  namespace_workload_pod:kube_pod_owner:relabel{namespace=~\"$namespace\"}\n  and on (cluster, namespace, workload, workload_type)\n  label_replace(\n    (\n      label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"Deployment\"}, \"workload_type\", \"deployment\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"StatefulSet\"}, \"workload_type\", \"statefulset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind=\"DaemonSet\"}, \"workload_type\", \"daemonset\", \"scaletargetref_kind\", \".*\")\n      or label_replace(kube_horizontalpodautoscaler_info{job=~\"$job\", namespace=~\"$namespace\", horizontalpodautoscaler=\"$hpa\", scaletargetref_kind!~\"Deployment|StatefulSet|DaemonSet\"}, \"workload_type\", \"$1\", \"scaletargetref_kind\", \"(.+)\")\n    ), \"workload\", \"$1\", \"scaletargetref_name\", \"(.+)\"\n  )\n)",
+              "legendFormat": "{{ namespace }} / {{ pod }} / {{ container }}",
+              "refId": "A"
+            }
+          ],
+          "title": "CPU Throttled Periods",
+          "type": "timeseries"
         }
       ],
       "schemaVersion": 39,
