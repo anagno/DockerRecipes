@@ -12,10 +12,24 @@ prometheus:
 controller:
   image:
     pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 10m
+      memory: 128Mi
+    limits:
+      cpu: 100m
+      memory: 200Mi
 
 speaker:
   image:
     pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 50m
+      memory: 100Mi
+    limits:
+      cpu: 200m
+      memory: 160Mi
 
 frrk8s:
   # this is used for BGP peering, which is not used in this setup
