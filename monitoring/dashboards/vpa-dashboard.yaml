@@ -791,7 +791,7 @@ data:
             "type": "prometheus",
             "uid": "VictoriaMetrics"
           },
-          "description": "CPU recommendations, usage, requests, and limits over time for the selected VPA.",
+          "description": "CPU recommendations, usage, requests, and limits over time for the selected VPA. Throttling shows the percentage of CPU enforcement periods throttled over the last five minutes.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -799,7 +799,28 @@ data:
               },
               "unit": "short"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Throttling"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisLabel",
+                    "value": "Throttled periods (%)"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percent"
+                  }
+                ]
+              }
+            ]
           },
           "gridPos": {
             "h": 8,
@@ -884,7 +905,7 @@ data:
             {
               "datasource": {
                 "type": "prometheus",
-                "uid": "P4169E866C3094E38"
+                "uid": "VictoriaMetrics"
               },
               "expr": "sum(\n    rate(\n        container_cpu_cfs_throttled_seconds_total{\n            namespace=~\"$namespace\",\n            image!=\"\",\n            container=~\"$container\",\n            cluster=~\"$cluster\"\n        }\n    [$__rate_interval])\n) by(container,cluster) > 0",
               "instant": false,

@@ -28,9 +28,9 @@ spec:
               key: GANDI_PAT
         resources:
           requests:
-            cpu: 250m
+            cpu: 50m
             memory: 5Mi
           limits:
-            cpu: 500m
+            cpu: 250m
             memory: 10Mi
       dnsPolicy: Default
