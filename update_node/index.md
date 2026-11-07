@@ -26,7 +26,7 @@ We can use [kube-no-trouble](https://github.com/doitintl/kube-no-trouble) :
 
 ```sh
 docker pull ghcr.io/doitintl/kube-no-trouble:latest
-docker run -it --rm -v "${HOME}/.kube/config:/.kubeconfig" ghcr.io/doitintl/kube-no-trouble:latest -k /.kubeconfig -t v1.35.4+k3s1
+docker run -it --rm -v "${HOME}/.kube/config:/.kubeconfig" ghcr.io/doitintl/kube-no-trouble:latest -k /.kubeconfig -t v1.37.2+k3s1
 ```
 
 
