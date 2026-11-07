@@ -55,23 +55,6 @@ spec:
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
 metadata:
-  name: vlsingle-monitoring-victoria-metrics-k8s-stack-vpa
-  namespace: monitoring
-spec:
-  targetRef:
-    apiVersion: "apps/v1"
-    kind: Deployment
-    name: vlsingle-monitoring-victoria-metrics-k8s-stack
-  updatePolicy:
-    updateMode: "Initial"
-  resourcePolicy:
-    containerPolicies:
-      - containerName: '*'
-        controlledValues: RequestsOnly
----
-apiVersion: "autoscaling.k8s.io/v1"
-kind: VerticalPodAutoscaler
-metadata:
   name: vmalert-monitoring-victoria-metrics-k8s-stack-vpa
   namespace: monitoring
 spec:
@@ -89,22 +72,70 @@ spec:
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler
 metadata:
-  name: vmsingle-monitoring-victoria-metrics-k8s-stack-vpa
+  name: vmstorage-monitoring-victoria-metrics-k8s-stack-vpa
   namespace: monitoring
 spec:
   targetRef:
     apiVersion: "apps/v1"
-    kind: Deployment
-    name: vmsingle-monitoring-victoria-metrics-k8s-stack
+    kind: StatefulSet
+    name: vmstorage-monitoring-victoria-metrics-k8s-stack
   updatePolicy:
     updateMode: "Initial"
   resourcePolicy:
     containerPolicies:
       - containerName: '*'
         controlledValues: RequestsOnly
-        maxAllowed:
-          cpu: 1700m
-          memory: 2500Mi
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: vminsert-monitoring-victoria-metrics-k8s-stack-vpa
+  namespace: monitoring
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: vminsert-monitoring-victoria-metrics-k8s-stack
+  updatePolicy:
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: vmagent-monitoring-victoria-metrics-k8s-stack-vpa
+  namespace: monitoring
+spec:
+  targetRef:
+    apiVersion: "operator.victoriametrics.com/v1beta1"
+    kind: VMAgent
+    name: monitoring-victoria-metrics-k8s-stack
+  updatePolicy:
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: vmselect-monitoring-victoria-metrics-k8s-stack-vpa
+  namespace: monitoring
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: StatefulSet
+    name: vmselect-monitoring-victoria-metrics-k8s-stack
+  updatePolicy:
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: '*'
+        controlledValues: RequestsOnly
 ---
 apiVersion: "autoscaling.k8s.io/v1"
 kind: VerticalPodAutoscaler

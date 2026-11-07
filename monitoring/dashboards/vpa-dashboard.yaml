@@ -791,7 +791,7 @@ data:
             "type": "prometheus",
             "uid": "VictoriaMetrics"
           },
-          "description": "CPU recommendations, usage, requests, and limits over time for the selected VPA. Throttling shows the percentage of CPU enforcement periods throttled over the last five minutes.",
+          "description": "CPU recommendations and average usage, requests, and limits across the selected pods. Throttling averages each selected pod/container's rate of throttled CPU periods divided by its total CPU-period rate, using Grafana's $__rate_interval for both counters.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -807,16 +807,28 @@ data:
                 },
                 "properties": [
                   {
-                    "id": "custom.axisLabel",
-                    "value": "Throttled periods (%)"
+                    "id": "unit",
+                    "value": "percentunit"
                   },
                   {
                     "id": "custom.axisPlacement",
                     "value": "right"
-                  },
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CPUThrottlingHigh (5m)"
+                },
+                "properties": [
                   {
                     "id": "unit",
-                    "value": "percent"
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
                   }
                 ]
               }
@@ -881,7 +893,7 @@ data:
                 "uid": "VictoriaMetrics"
               },
               "exemplar": false,
-              "expr": "avg(\n  node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{\n    cluster=\"$cluster\",\n    namespace=~\"$namespace\",\n    container=~\"$container\",\n    container!=\"\"\n  }\n) by (cluster, container)\n",
+              "expr": "avg(\n  node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate{\n    cluster=\"$cluster\",\n    namespace=~\"$namespace\",\n    pod=~\"$pod\",\n    container=~\"$container\",\n    container!=\"\"\n  }\n              ) by (cluster, container)\n",
               "legendFormat": "Usage"
             },
             {
@@ -890,7 +902,7 @@ data:
                 "uid": "VictoriaMetrics"
               },
               "exemplar": false,
-              "expr": "max(\n  kube_pod_container_resource_requests{\n    cluster=~\"$cluster\",\n    job=~\"$job\",\n    namespace=~\"$namespace\",\n    resource=~\"cpu\",\n    container=~\"$container\"\n  }\n) by (cluster, container)\n",
+              "expr": "avg(\n  max(\n    kube_pod_container_resource_requests{\n      cluster=~\"$cluster\",\n      job=~\"$job\",\n      namespace=~\"$namespace\",\n      pod=~\"$pod\",\n      resource=~\"cpu\",\n      container=~\"$container\"\n    }\n  ) by (cluster, namespace, pod, container)\n) by (cluster, container)\n",
               "legendFormat": "Requests"
             },
             {
@@ -899,7 +911,7 @@ data:
                 "uid": "VictoriaMetrics"
               },
               "exemplar": false,
-              "expr": "max(\n  kube_pod_container_resource_limits{\n    cluster=~\"$cluster\",\n    job=~\"$job\",\n    namespace=~\"$namespace\",\n    resource=~\"cpu\",\n    container=~\"$container\"\n  }\n) by (cluster, container)\n",
+              "expr": "avg(\n  max(\n    kube_pod_container_resource_limits{\n      cluster=~\"$cluster\",\n      job=~\"$job\",\n      namespace=~\"$namespace\",\n      pod=~\"$pod\",\n      resource=~\"cpu\",\n      container=~\"$container\"\n    }\n  ) by (cluster, namespace, pod, container)\n) by (cluster, container)\n",
               "legendFormat": "Limits"
             },
             {
@@ -907,9 +919,18 @@ data:
                 "type": "prometheus",
                 "uid": "VictoriaMetrics"
               },
-              "expr": "sum(\n    rate(\n        container_cpu_cfs_throttled_seconds_total{\n            namespace=~\"$namespace\",\n            image!=\"\",\n            container=~\"$container\",\n            cluster=~\"$cluster\"\n        }\n    [$__rate_interval])\n) by(container,cluster) > 0",
+              "expr": "avg(\n  max(\n    rate(container_cpu_cfs_throttled_periods_total{cluster=~\"$cluster\",namespace=~\"$namespace\",pod=~\"$pod\",container=~\"$container\",container!=\"\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\"}[$__rate_interval])\n    /\n    rate(container_cpu_cfs_periods_total{cluster=~\"$cluster\",namespace=~\"$namespace\",pod=~\"$pod\",container=~\"$container\",container!=\"\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\"}[$__rate_interval])\n  ) by (cluster, namespace, pod, container)\n) by (cluster, container)",
               "instant": false,
               "legendFormat": "Throttling"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "VictoriaMetrics"
+              },
+              "expr": "avg(\n  sum(topk(1, increase(container_cpu_cfs_throttled_periods_total{cluster=~\"$cluster\",namespace=~\"$namespace\",pod=~\"$pod\",container=~\"$container\",container!=\"\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\"}[5m])) by(cluster,namespace,pod,container,instance)) without(id,metrics_path,name,image,endpoint,job,node)\n  / on(cluster,namespace,pod,container,instance) group_left()\n  sum(topk(1, increase(container_cpu_cfs_periods_total{cluster=~\"$cluster\",namespace=~\"$namespace\",pod=~\"$pod\",container=~\"$container\",job=\"kubelet\",metrics_path=\"/metrics/cadvisor\"}[5m])) by(cluster,namespace,pod,container,instance)) without(id,metrics_path,name,image,endpoint,job,node)\n) by (cluster, container)",
+              "instant": false,
+              "legendFormat": "CPUThrottlingHigh (5m)"
             }
           ],
           "title": "VPA CPU Recommendations Over Time",
@@ -920,7 +941,7 @@ data:
             "type": "prometheus",
             "uid": "VictoriaMetrics"
           },
-          "description": "Memory recommendations, usage, requests, and limits over time for the selected VPA.",
+          "description": "Memory recommendations and average usage, requests, and limits across the selected pods. VPA recommendations remain container-level.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -989,7 +1010,7 @@ data:
                 "uid": "VictoriaMetrics"
               },
               "exemplar": false,
-              "expr": "avg(\n  container_memory_working_set_bytes{\n    cluster=\"$cluster\",\n    namespace=~\"$namespace\",\n    container=~\"$container\",\n    container!=\"\"\n  }\n) by (cluster, container)\n",
+              "expr": "avg(\n  container_memory_working_set_bytes{\n    cluster=\"$cluster\",\n    namespace=~\"$namespace\",\n    pod=~\"$pod\",\n    container=~\"$container\",\n    container!=\"\"\n  }\n              ) by (cluster, container)\n",
               "legendFormat": "Usage"
             },
             {
@@ -998,7 +1019,7 @@ data:
                 "uid": "VictoriaMetrics"
               },
               "exemplar": false,
-              "expr": "max(\n  kube_pod_container_resource_requests{\n    cluster=~\"$cluster\",\n    job=~\"$job\",\n    namespace=~\"$namespace\",\n    resource=~\"memory\",\n    container=~\"$container\"\n  }\n) by (cluster, container)\n",
+              "expr": "avg(\n  max(\n    kube_pod_container_resource_requests{\n      cluster=~\"$cluster\",\n      job=~\"$job\",\n      namespace=~\"$namespace\",\n      pod=~\"$pod\",\n      resource=~\"memory\",\n      container=~\"$container\"\n    }\n  ) by (cluster, namespace, pod, container)\n) by (cluster, container)\n",
               "legendFormat": "Requests"
             },
             {
@@ -1007,7 +1028,7 @@ data:
                 "uid": "VictoriaMetrics"
               },
               "exemplar": false,
-              "expr": "max(\n  kube_pod_container_resource_limits{\n    cluster=~\"$cluster\",\n    job=~\"$job\",\n    namespace=~\"$namespace\",\n    resource=~\"memory\",\n    container=~\"$container\"\n  }\n) by (cluster, container)\n",
+              "expr": "avg(\n  max(\n    kube_pod_container_resource_limits{\n      cluster=~\"$cluster\",\n      job=~\"$job\",\n      namespace=~\"$namespace\",\n      pod=~\"$pod\",\n      resource=~\"memory\",\n      container=~\"$container\"\n    }\n  ) by (cluster, namespace, pod, container)\n) by (cluster, container)\n",
               "legendFormat": "Limits"
             }
           ],
@@ -1095,6 +1116,21 @@ data:
             "multi": true,
             "name": "container",
             "query": "label_values(kube_customresource_verticalpodautoscaler_status_recommendation_containerrecommendations_target{cluster=\"$cluster\", job=~\"$job\", namespace=~\"$namespace\", verticalpodautoscaler=~\"$verticalpodautoscaler\"}, container)",
+            "refresh": 2,
+            "sort": 1,
+            "type": "query"
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "${datasource}"
+            },
+            "includeAll": true,
+            "allValue": ".*",
+            "label": "Pod",
+            "multi": true,
+            "name": "pod",
+            "query": "label_values(kube_pod_container_info{cluster=\"$cluster\", namespace=~\"$namespace\", container=~\"$container\"}, pod)",
             "refresh": 2,
             "sort": 1,
             "type": "query"
