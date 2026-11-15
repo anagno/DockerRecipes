@@ -104,10 +104,10 @@ kubectl create secret generic longhorn-crypto --namespace longhorn-system \
   --from-literal=CRYPTO_KEY_PROVIDER=secret
 
 # !!! REMEMBER TO UPDATE ALSO THE update_node.yml !!!
-helm install longhorn longhorn/longhorn --namespace longhorn-system -f values.yaml --version 1.12.1
+helm install longhorn longhorn/longhorn --namespace longhorn-system -f values.yaml --version 1.12.2
 
-# The vpa is causing instability in the longhorn. So do not activate it for the moment
-#kubectl apply -f vpa.yml
+# Recommendation-only VPAs; requires VPA to be installed.
+kubectl apply -f vpa.yml
 kubectl apply -f dashboard.yml
 
 # Apply our storage classes 

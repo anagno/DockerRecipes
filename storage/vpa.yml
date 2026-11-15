@@ -112,6 +112,6 @@ spec:
     apiVersion: "apps/v1"
     kind: DaemonSet
     # Update this target when the engine-image DaemonSet changes after an upgrade.
-    name: engine-image-ei-493e04e7
+    name: engine-image-ei-5830480e
   updatePolicy:
     updateMode: "Off"
