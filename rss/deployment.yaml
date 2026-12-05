@@ -23,7 +23,7 @@ spec:
             value: "1"
       containers:
       - name: freshrss-server
-        image: freshrss/freshrss:1.30.4
+        image: freshrss/freshrss:1.31.0
         imagePullPolicy: IfNotPresent
         resources:
           requests:
