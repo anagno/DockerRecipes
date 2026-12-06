@@ -18,7 +18,7 @@ kubectl create secret generic karakeep-meilesearch --namespace bookmarks \
 
 helm repo add karakeep-app https://karakeep-app.github.io/helm-charts
 helm repo update
-helm install --namespace bookmarks karakeep karakeep-app/karakeep -f values.yaml --version 0.35.1
+helm install --namespace bookmarks karakeep karakeep-app/karakeep -f values.yaml --version 0.36.0
 
 # If we activate scraping the metrics
 # kubectl apply -f servicemonitor.yaml
