@@ -57,6 +57,8 @@
             packages = [
               pythonEnv
               pkgs.ansible-lint
+              pkgs.jq
+              pkgs.xclip
 
               # Kubernetes tooling (helm is also needed by kubernetes.core.helm)
               pkgs.kubectl
