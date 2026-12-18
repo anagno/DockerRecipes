@@ -1,0 +1,57 @@
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: authentik-worker-vpa
+  namespace: authorization
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: authentik-worker
+  updatePolicy:
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: "*"
+        controlledValues: RequestsOnly
+        maxAllowed:
+          memory: "2Gi"
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: authentik-server-vpa
+  namespace: authorization
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: authentik-server
+  updatePolicy:
+    updateMode: "Initial"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: "*"
+        controlledValues: RequestsOnly
+        maxAllowed:
+          memory: "2Gi"
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: authentik-database-cluster-vpa
+  namespace: authorization
+spec:
+  targetRef:
+    apiVersion: "postgresql.cnpg.io/v1"
+    kind: Cluster
+    name: authentik-database-cluster
+  updatePolicy:
+    updateMode: "Off"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: postgres
+        controlledResources:
+          - cpu
+          - memory
+        controlledValues: RequestsOnly

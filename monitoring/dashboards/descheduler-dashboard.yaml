@@ -1,0 +1,240 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards-configmap-descheduler
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  descheduler.json: |
+    {
+      "uid": "descheduler-overview",
+      "title": "Descheduler",
+      "description": "Descheduler Deployment and scrape health, eviction increases, strategy timing and node resource-request pressure",
+      "tags": ["kubernetes", "descheduler"],
+      "editable": true,
+      "schemaVersion": 39,
+      "version": 2,
+      "timezone": "browser",
+      "refresh": "1m",
+      "time": {"from": "now-24h", "to": "now"},
+      "templating": {"list": []},
+      "annotations": {"list": []},
+      "links": [
+        {
+          "title": "Descheduler documentation",
+          "type": "link",
+          "url": "https://github.com/kubernetes-sigs/descheduler/tree/v0.37.0",
+          "targetBlank": true
+        }
+      ],
+      "panels": [
+        {
+          "id": 1,
+          "type": "text",
+          "title": "Reading this dashboard",
+          "gridPos": {"x": 0, "y": 0, "w": 24, "h": 4},
+          "options": {
+            "mode": "markdown",
+            "content": "A single descheduler Deployment runs cycles at a **30-minute interval** in `kube-system` and exposes metrics continuously.\n\nThe 24-hour total shows **0** for absent eviction counters only when build information is present and scraping is healthy; otherwise it shows **No data**. Grouped series appear after the first eviction for each label combination. Counter increases account for observed resets, but cannot recover evictions missed during monitoring gaps or before the first scrape. Node panels show resource **requests**, not actual usage; threshold lines mirror the current LowNodeUtilization policy."
+          }
+        },
+        {
+          "id": 2,
+          "type": "stat",
+          "title": "Available replicas",
+          "description": "The single-replica Deployment should have one available replica.",
+          "gridPos": {"x": 0, "y": 4, "w": 6, "h": 4},
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "targets": [
+            {"refId": "A", "expr": "max(kube_deployment_status_replicas_available{namespace=\"kube-system\",deployment=\"descheduler\"})", "instant": true}
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "No data",
+              "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}
+            },
+            "overrides": []
+          },
+          "options": {"colorMode": "background", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+        },
+        {
+          "id": 3,
+          "type": "stat",
+          "title": "Metrics scrape healthy",
+          "description": "All discovered descheduler ServiceMonitor targets must be up. No data means no target was discovered.",
+          "gridPos": {"x": 6, "y": 4, "w": 6, "h": 4},
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "targets": [
+            {"refId": "A", "expr": "min(up{namespace=\"kube-system\",service=\"descheduler\"})", "instant": true}
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "No data",
+              "mappings": [{"type": "value", "options": {"0": {"text": "Down", "color": "red"}, "1": {"text": "Up", "color": "green"}}}],
+              "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}
+            },
+            "overrides": []
+          },
+          "options": {"colorMode": "background", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+        },
+        {
+          "id": 4,
+          "type": "stat",
+          "title": "Completed cycles in current process",
+          "description": "Completed descheduling cycles observed in the running process. Resets on restart. This does not distinguish a successful cycle from a cycle with plugin errors.",
+          "gridPos": {"x": 12, "y": 4, "w": 6, "h": 4},
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "targets": [
+            {"refId": "A", "expr": "sum(descheduler_loop_duration_seconds_count)", "instant": true}
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "noValue": "No data",
+              "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}
+            },
+            "overrides": []
+          },
+          "options": {"colorMode": "background", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+        },
+        {
+          "id": 5,
+          "type": "stat",
+          "title": "Evictions observed over 24 hours",
+          "description": "Successful eviction counter increases over a rolling 24 hours. Zero fallback is allowed only with build information and a healthy scrape target. Increases may miss events before the first scrape or during monitoring gaps.",
+          "gridPos": {"x": 18, "y": 4, "w": 6, "h": 4},
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "targets": [
+            {"refId": "A", "expr": "(sum(increase(descheduler_pods_evicted_total{result=\"success\"}[24h])) or (0 * max(descheduler_build_info))) and on () (min(up{namespace=\"kube-system\",service=\"descheduler\"}) == 1)", "instant": true}
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "No data",
+              "unit": "short",
+              "decimals": 0,
+              "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}
+            },
+            "overrides": []
+          },
+          "options": {"colorMode": "background", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}}
+        },
+        {
+          "id": 6,
+          "type": "timeseries",
+          "title": "Evictions by strategy and result (rolling 1 hour)",
+          "description": "Counter increases over each preceding hour, split by strategy/result. Handles observed process resets. A label combination appears only after its first eviction; use the 24-hour total for a healthy zero fallback.",
+          "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "targets": [
+            {"refId": "A", "expr": "sum by (strategy, result) (increase(descheduler_pods_evicted_total[1h]))", "legendFormat": "{{strategy}} / {{result}}", "range": true}
+          ],
+          "fieldConfig": {"defaults": {"unit": "short", "min": 0, "custom": {"drawStyle": "points", "pointSize": 6, "spanNulls": false}}, "overrides": []},
+          "options": {"tooltip": {"mode": "multi"}, "legend": {"displayMode": "table", "placement": "bottom", "calcs": ["max"]}}
+        },
+        {
+          "id": 7,
+          "type": "timeseries",
+          "title": "Evictions by node and result (rolling 1 hour)",
+          "description": "Counter increases over each preceding hour, including successful and failed results. Label combinations appear after their first eviction. Missing series are not replaced with invented node/result labels.",
+          "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "targets": [
+            {"refId": "A", "expr": "sum by (node, result) (increase(descheduler_pods_evicted_total[1h]))", "legendFormat": "{{node}} / {{result}}", "range": true}
+          ],
+          "fieldConfig": {"defaults": {"unit": "short", "min": 0, "custom": {"drawStyle": "points", "pointSize": 6, "spanNulls": false}}, "overrides": []},
+          "options": {"tooltip": {"mode": "multi"}, "legend": {"displayMode": "table", "placement": "bottom", "calcs": ["max"]}}
+        },
+        {
+          "id": 8,
+          "type": "timeseries",
+          "title": "Mean strategy duration per observed process",
+          "description": "Histogram sum/count gives the mean across cycles in each running process. Series are split by instance to avoid mixing process lifetimes.",
+          "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8},
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "targets": [
+            {"refId": "A", "expr": "descheduler_strategy_duration_seconds_sum / (descheduler_strategy_duration_seconds_count > 0)", "legendFormat": "{{strategy}} / {{profile}} / {{instance}}", "range": true}
+          ],
+          "fieldConfig": {"defaults": {"unit": "s", "min": 0, "custom": {"drawStyle": "points", "pointSize": 6, "spanNulls": false}}, "overrides": []},
+          "options": {"tooltip": {"mode": "multi"}, "legend": {"displayMode": "table", "placement": "bottom", "calcs": ["max"]}}
+        },
+        {
+          "id": 9,
+          "type": "timeseries",
+          "title": "Mean descheduling cycle duration",
+          "description": "Mean cycle duration across the current process lifetime, using the native loop histogram.",
+          "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8},
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "targets": [
+            {"refId": "A", "expr": "descheduler_loop_duration_seconds_sum / (descheduler_loop_duration_seconds_count > 0)", "legendFormat": "{{instance}}", "range": true}
+          ],
+          "fieldConfig": {"defaults": {"unit": "s", "min": 0, "custom": {"spanNulls": false}}, "overrides": []},
+          "options": {"tooltip": {"mode": "multi"}, "legend": {"displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull"]}}
+        },
+        {
+          "id": 10,
+          "type": "timeseries",
+          "title": "Node CPU requests / allocatable",
+          "description": "Regular-container CPU requests of Running/Pending pods. An approximation of descheduler request-based utilization: does not account for init containers or pod overhead. Policy thresholds: low 50%, target 85%. All configured resources must be below their low thresholds for a node to be underutilized.",
+          "gridPos": {"x": 0, "y": 24, "w": 8, "h": 8},
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "targets": [
+            {"refId": "A", "expr": "100 * sum by (node) (max by (namespace, pod, container, node) (kube_pod_container_resource_requests{resource=\"cpu\",node!=\"\"}) and on (namespace, pod) (max by (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"}) == 1)) / max by (node) (kube_node_status_allocatable{resource=\"cpu\"})", "legendFormat": "{{node}}", "range": true}
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "custom": {"spanNulls": false, "thresholdsStyle": {"mode": "line"}},
+              "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 50}, {"color": "red", "value": 85}]}
+            },
+            "overrides": []
+          },
+          "options": {"tooltip": {"mode": "multi"}, "legend": {"displayMode": "list", "placement": "bottom"}}
+        },
+        {
+          "id": 11,
+          "type": "timeseries",
+          "title": "Node memory requests / allocatable",
+          "description": "Regular-container memory requests of Running/Pending pods, not actual memory usage. Excludes init containers and pod overhead. Policy thresholds: low 50%, target 85%.",
+          "gridPos": {"x": 8, "y": 24, "w": 8, "h": 8},
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "targets": [
+            {"refId": "A", "expr": "100 * sum by (node) (max by (namespace, pod, container, node) (kube_pod_container_resource_requests{resource=\"memory\",node!=\"\"}) and on (namespace, pod) (max by (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"}) == 1)) / max by (node) (kube_node_status_allocatable{resource=\"memory\"})", "legendFormat": "{{node}}", "range": true}
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "custom": {"spanNulls": false, "thresholdsStyle": {"mode": "line"}},
+              "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 50}, {"color": "red", "value": 85}]}
+            },
+            "overrides": []
+          },
+          "options": {"tooltip": {"mode": "multi"}, "legend": {"displayMode": "list", "placement": "bottom"}}
+        },
+        {
+          "id": 12,
+          "type": "timeseries",
+          "title": "Node active pods / allocatable",
+          "description": "Running/Pending pods assigned to each node as a percentage of allocatable pod capacity. Policy thresholds: low 30%, target 60%.",
+          "gridPos": {"x": 16, "y": 24, "w": 8, "h": 8},
+          "datasource": {"type": "prometheus", "uid": "VictoriaMetrics"},
+          "targets": [
+            {"refId": "A", "expr": "100 * count by (node) (max by (namespace, pod, node) (kube_pod_info{node!=\"\"}) and on (namespace, pod) (max by (namespace, pod) (kube_pod_status_phase{phase=~\"Pending|Running\"}) == 1)) / max by (node) (kube_node_status_allocatable{resource=\"pods\"})", "legendFormat": "{{node}}", "range": true}
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percent",
+              "min": 0,
+              "custom": {"spanNulls": false, "thresholdsStyle": {"mode": "line"}},
+              "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 30}, {"color": "red", "value": 60}]}
+            },
+            "overrides": []
+          },
+          "options": {"tooltip": {"mode": "multi"}, "legend": {"displayMode": "list", "placement": "bottom"}}
+        }
+      ]
+    }

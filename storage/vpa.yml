@@ -1,0 +1,117 @@
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: longhorn-manager-vpa
+  namespace: longhorn-system
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: DaemonSet
+    name: longhorn-manager
+  updatePolicy:
+    updateMode: "Off"
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: longhorn-csi-plugin-vpa
+  namespace: longhorn-system
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: DaemonSet
+    name: longhorn-csi-plugin
+  updatePolicy:
+    updateMode: "Off"
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: csi-attacher-vpa
+  namespace: longhorn-system
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: csi-attacher
+  updatePolicy:
+    updateMode: "Off"
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: csi-provisioner-vpa
+  namespace: longhorn-system
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: csi-provisioner
+  updatePolicy:
+    updateMode: "Off"
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: csi-resizer-vpa
+  namespace: longhorn-system
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: csi-resizer
+  updatePolicy:
+    updateMode: "Off"
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: csi-snapshotter-vpa
+  namespace: longhorn-system
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: csi-snapshotter
+  updatePolicy:
+    updateMode: "Off"
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: longhorn-driver-deployer-vpa
+  namespace: longhorn-system
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: longhorn-driver-deployer
+  updatePolicy:
+    updateMode: "Off"
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: longhorn-ui-vpa
+  namespace: longhorn-system
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: Deployment
+    name: longhorn-ui
+  updatePolicy:
+    updateMode: "Off"
+---
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: longhorn-image-ei-vpa
+  namespace: longhorn-system
+spec:
+  targetRef:
+    apiVersion: "apps/v1"
+    kind: DaemonSet
+    # Update this target when the engine-image DaemonSet changes after an upgrade.
+    name: engine-image-ei-5830480e
+  updatePolicy:
+    updateMode: "Off"

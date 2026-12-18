@@ -1,0 +1,19 @@
+apiVersion: "autoscaling.k8s.io/v1"
+kind: VerticalPodAutoscaler
+metadata:
+  name: nextcloud-database-cluster-vpa
+  namespace: locker
+spec:
+  targetRef:
+    apiVersion: "postgresql.cnpg.io/v1"
+    kind: Cluster
+    name: nextcloud-database-cluster
+  updatePolicy:
+    updateMode: "Off"
+  resourcePolicy:
+    containerPolicies:
+      - containerName: postgres
+        controlledResources:
+          - cpu
+          - memory
+        controlledValues: RequestsOnly

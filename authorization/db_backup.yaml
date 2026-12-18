@@ -1,0 +1,14 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: backup-database
+  namespace: authorization
+spec:
+  cluster:
+    name: authentik-database-cluster
+  # https://pkg.go.dev/github.com/robfig/cron#hdr-CRON_Expression_Format
+  # Sundays at 06:10 UTC.
+  schedule: '0 10 6 * * 0'
+  backupOwnerReference: self
+  method: volumeSnapshot
+  immediate: true
