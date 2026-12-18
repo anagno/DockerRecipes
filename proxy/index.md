@@ -56,7 +56,7 @@ cheap, I will use an another manager (i.e. cert-manager)
 kubectl create namespace cert-manager
 helm repo add jetstack https://charts.jetstack.io
 helm repo update
-helm install cert-manager jetstack/cert-manager --namespace cert-manager -f cert-values.yaml --version v1.21.3
+helm install cert-manager jetstack/cert-manager --namespace cert-manager -f cert-values.yaml --version v1.21.4
 kubectl apply -f cert-vpa.yaml
 ```
 
@@ -87,12 +87,11 @@ To test that everything works, we can deploy a testing whoami service:
 
 ```bash
 kubectl apply -f whoami.yaml
-# Check that everything works and the delete the service
+# Inspect the test certificate and optionally trigger a renewal
+cmctl status certificate www.internal -n default
+cmctl renew www.internal -n default
+# Delete the test resources afterwards
 kubectl delete -f whoami.yaml
-# Forcing renew. Good practice when updating the cert-manager to make sure that
-# everything still works
-kubectl cert-manager status certificate test.anagno.dev -n general
-kubectl cert-manager renew test.anagno.dev -n authentication
 ```
 
 ## Gateway API vs Ingress

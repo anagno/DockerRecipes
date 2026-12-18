@@ -62,6 +62,7 @@
 
               # Kubernetes tooling (helm is also needed by kubernetes.core.helm)
               pkgs.kubectl
+              pkgs.cmctl
               pkgs.kubernetes-helm
               pkgs.k9s
             ]
