@@ -2,7 +2,7 @@
   description = "Dev environment with Ansible and Kubernetes tooling to manage the cluster";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   };
 
   outputs =
