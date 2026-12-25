@@ -1,0 +1,67 @@
+# https://github.com/kubernetes-sigs/descheduler/blob/master/charts/descheduler/values.yaml
+
+kind: Deployment
+replicas: 1
+deschedulingInterval: 30m
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 256Mi
+
+service:
+  enabled: true
+
+# Disable when the monitoring stack is not installed in the cluster
+serviceMonitor:
+  enabled: true
+
+deschedulerPolicy:
+  profiles:
+    - name: default
+      pluginConfig:
+        - name: DefaultEvictor
+          args:
+            podProtections:
+              defaultDisabled:
+              - "PodsWithLocalStorage"
+              extraEnabled:
+              - "PodsWithPVC"
+              config:
+                PodsWithPVC:
+                  protectedStorageClasses:
+                  - name: db-storage
+        - name: RemoveDuplicates
+        - name: RemovePodsHavingTooManyRestarts
+          args:
+            podRestartThreshold: 10
+            includingInitContainers: true
+        - name: RemovePodsViolatingNodeAffinity
+          args:
+            nodeAffinityType:
+            - requiredDuringSchedulingIgnoredDuringExecution
+        - name: RemovePodsViolatingNodeTaints
+        - name: RemovePodsViolatingInterPodAntiAffinity
+        - name: RemovePodsViolatingTopologySpreadConstraint
+        - name: LowNodeUtilization
+          args:
+            thresholds:
+              cpu: 50
+              memory: 50
+              pods: 30
+            targetThresholds:
+              cpu: 85
+              memory: 85
+              pods: 60
+      plugins:
+        balance:
+          enabled:
+            - RemoveDuplicates
+            - RemovePodsViolatingTopologySpreadConstraint
+            - LowNodeUtilization
+        deschedule:
+          enabled:
+            - RemovePodsHavingTooManyRestarts
+            - RemovePodsViolatingNodeTaints
+            - RemovePodsViolatingNodeAffinity
+            - RemovePodsViolatingInterPodAntiAffinity
